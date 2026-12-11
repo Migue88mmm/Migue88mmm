@@ -1,61 +1,117 @@
-# Miguel Ángel Chávez Arreola
+# Modelo de probabilidad de captura y simulación con SQL
 
-**Estudiante de Actuaría y Ciencia de Datos** · Universidad Michoacana de San Nicolás de Hidalgo (UMSNH), Morelia, México
+Base de datos relacional (SQLite) y simulador estocástico que calcula la **probabilidad teórica de un evento** (capturar un Pokémon con la mecánica de la 3.ª generación), simula miles de intentos con una **distribución binomial** y compara la **frecuencia experimental** contra la probabilidad teórica.
 
-Modelación probabilística, simulación y bases de datos aplicadas a problemas de riesgo e incertidumbre.
+**Autor:** Miguel Ángel Chávez Arreola · Licenciatura en Actuaría y Ciencia de Datos, UMSNH (EES Morelia)
 
 ---
 
-## Sobre mí
+## 1. Resumen ejecutivo
 
-Estudio la Licenciatura en Actuaría y Ciencia de Datos. Me interesa convertir problemas de incertidumbre (eventos aleatorios, frecuencias, riesgos) en modelos que se puedan calcular, simular y verificar. En cada proyecto de este perfil sigo el mismo ciclo: **datos validados, modelo con fundamento teórico, simulación y comprobación de los resultados**, todo documentado para que cualquier persona pueda reproducirlo.
-
-## Enfoque profesional
-
-- **Modelación de eventos aleatorios:** distribuciones de probabilidad (binomial, Poisson), esperanza, varianza e intervalos de confianza.
-- **Simulación Monte Carlo:** validación de modelos teóricos, convergencia y error de estimación.
-- **Bases de datos relacionales:** diseño normalizado, SQL analítico, integridad y optimización.
-- **Calidad y reproducibilidad:** validación de datos, semillas fijas, rutas relativas y documentación técnica y teórica por proyecto.
-
-## Objetivos de carrera
-
-- Desarrollarme como actuario y analista de datos en seguros, finanzas o consultoría de riesgos.
-- Profundizar en modelos de frecuencia y severidad, reservas y tarifación.
-- Construir un portafolio de proyectos aplicados, documentados y reproducibles.
-
-## Herramientas técnicas
-
-| Área | Herramientas |
+| | |
 |---|---|
-| Lenguajes | ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white) ![SQL](https://img.shields.io/badge/SQL-4479A1?logo=sqlite&logoColor=white) |
-| Análisis de datos | ![NumPy](https://img.shields.io/badge/NumPy-013243?logo=numpy&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white) ![Matplotlib](https://img.shields.io/badge/Matplotlib-11557c) |
-| Bases de datos | ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white) |
-| Entorno | ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?logo=jupyter&logoColor=white) ![Google Colab](https://img.shields.io/badge/Google%20Colab-F9AB00?logo=googlecolab&logoColor=white) ![Git](https://img.shields.io/badge/Git-F05032?logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white) |
-| Estadística | Probabilidad, simulación Monte Carlo, inferencia básica |
+| **Problema** | Estimar la probabilidad de éxito de un evento aleatorio que depende de varios factores (tasa base, multiplicadores y estado) y verificar el modelo con simulación. |
+| **Enfoque** | Diseño de base de datos normalizada (3FN) + cálculo exacto en enteros + simulación binomial B(n, p). |
+| **Resultado** | La frecuencia experimental cae dentro del intervalo del 95 % esperado y su dispersión disminuye al aumentar n. |
+| **Habilidades demostradas** | Modelado relacional, SQL (JOIN, GROUP BY, HAVING, subconsultas, transacciones, índices, vistas), probabilidad y estadística, Python (pandas, NumPy, Matplotlib), consumo de APIs. |
 
-## Proyectos destacados
+Documento teórico completo: [`docs/documento_teorico.md`](docs/documento_teorico.md)
+Informe original del curso de Administración de Bases de Datos: [`docs/Informe_Proyecto_Final_Pokemon_BD.docx`](docs/Informe_Proyecto_Final_Pokemon_BD.docx)
 
-| # | Proyecto | Qué demuestra | Herramientas |
+## 2. Estructura del repositorio
+
+```
+pokemon-captura-sql/
+├── README.md
+├── docs/
+│   ├── documento_teorico.md                 # Porqué, para qué y cómo (marco teórico y metodología)
+│   └── Informe_Proyecto_Final_Pokemon_BD.docx
+├── notebooks/
+│   └── Proyecto_Final_Pokemon_BD.ipynb      # Producto principal (cuaderno de Google Colab)
+├── sql/
+│   ├── esquema.sql                          # Tablas, restricciones, índices y vista
+│   └── consultas.sql                        # 15 consultas DML
+└── data/
+    ├── Pokemon_Captura.db                   # Base de datos generada por el cuaderno
+    ├── pokemon.csv                          # Catálogo de los 151 Pokémon (respaldo sin conexión)
+    └── historial_simulaciones.csv           # Historial de simulaciones exportado
+```
+
+## 3. Requisitos del entorno
+
+- Python 3.10 o superior
+- Librerías: `pandas`, `numpy`, `matplotlib`, `requests` (el módulo `sqlite3` ya viene con Python)
+- Conexión a internet **solo** para la carga inicial desde PokéAPI (https://pokeapi.co). Si no hay conexión, usa la base ya incluida en `data/Pokemon_Captura.db` o el respaldo `data/pokemon.csv`.
+
+```bash
+pip install pandas numpy matplotlib requests
+```
+
+## 4. Cómo ejecutarlo (paso a paso)
+
+### Opción A: Google Colab (la usada en el proyecto)
+1. Abre `notebooks/Proyecto_Final_Pokemon_BD.ipynb` en [Google Colab](https://colab.research.google.com/) (Archivo → Abrir cuaderno → GitHub).
+2. Ejecuta **Entorno → Ejecutar todo**.
+3. El cuaderno crea `Pokemon_Captura.db`, carga catálogos y Pokémon, ejecuta las simulaciones, las 15 consultas, las transacciones y las gráficas.
+
+### Opción B: local
+1. Clona el repositorio y entra a la carpeta:
+   ```bash
+   git clone https://github.com/<tu-usuario>/pokemon-captura-sql.git
+   cd pokemon-captura-sql
+   ```
+2. (Opcional) Crea un entorno virtual e instala dependencias:
+   ```bash
+   python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
+   pip install pandas numpy matplotlib requests jupyter
+   ```
+3. Abre el cuaderno:
+   ```bash
+   jupyter notebook notebooks/Proyecto_Final_Pokemon_BD.ipynb
+   ```
+4. Ejecuta todas las celdas en orden. Las rutas son relativas (`../data/Pokemon_Captura.db`).
+
+### Solo SQL (sin Python)
+```bash
+sqlite3 data/Pokemon_Captura.db < sql/consultas.sql
+```
+Para recrear la estructura desde cero: `sqlite3 data/nueva.db < sql/esquema.sql`.
+
+## 5. Contenido técnico
+
+- **8 tablas** normalizadas hasta 3FN: Generaciones, Tipos, Pokemon, Pokemon_Tipos, Pokeballs, Estados, Parametros_Captura, Historial_Simulaciones.
+- **Integridad:** claves primarias y foráneas (`PRAGMA foreign_keys = ON`), `UNIQUE`, `NOT NULL`, `DEFAULT` y `CHECK`.
+- **15 consultas** con filtros, agregaciones, JOIN, HAVING y subconsultas.
+- **Transacciones** con `COMMIT`, `ROLLBACK`, `SAVEPOINT` y manejo de errores (`try/except`).
+- **Optimización:** 5 índices (verificados con `EXPLAIN QUERY PLAN`) y 2 vistas.
+- **Cálculo exacto** de la probabilidad con enteros y `Fraction` para evitar errores de redondeo.
+
+## 6. Resultados principales
+
+| Escenario | Probabilidad teórica | Capturas esperadas (n) | Rango 95 % |
 |---|---|---|---|
-| 1 | [**Modelo de probabilidad de captura y simulación con SQL**](https://github.com/<tu-usuario>/pokemon-captura-sql) | Diseño de una base relacional en 3FN con 8 tablas, 15 consultas SQL, transacciones, índices y vistas; cálculo exacto de una probabilidad y simulación binomial contrastada con intervalos del 95 %. | Python, SQLite, pandas, NumPy, Matplotlib |
-| 2 | [**Predicción de partidos de la Liga MX con Poisson y Monte Carlo**](https://github.com/<tu-usuario>/prediccion-liga-mx) | Modelo de goles esperados (ataque y defensa), matriz de marcadores con Poisson, simulación Monte Carlo, estudio de convergencia y cobertura (94.7 % a 95.2 % frente al 95 % teórico) y probabilidades de los 306 cruces de la liga. | Python, NumPy, pandas, Matplotlib |
-| 3 | **Proyecto actuarial de seguros** _(en desarrollo)_ | Aplicación directa de cálculo actuarial: modelos de frecuencia y severidad, mortalidad o reservas. | Python |
+| Snorlax, Pokeball, Normal | 8.09 % | 64.7 (800) | 6.2 % – 10.0 % |
+| Snorlax, Superball, Paralizado | 19.75 % | 158.0 (800) | 16.9 % – 22.6 % |
+| Abra, Pokeball, Normal | 40.96 % | 245.7 (600) | 36.9 % – 45.0 % |
+| Caterpie, Pokeball, Normal | 78.46 % | 235.4 (300) | 73.7 % – 83.2 % |
+| Mewtwo, Ultraball, Dormido | 4.37 % | 21.8 (500) | 2.5 % – 6.2 % |
 
-### Resumen de cada proyecto
+La simulación usa una semilla fija (`SEMILLA = 2026` en el cuaderno), por lo que los resultados se repiten en cada ejecución. Con `SEMILLA = None` cambian en cada corrida, y en ~95 % de ellas la frecuencia experimental cae dentro del rango indicado.
 
-**1. Modelo de probabilidad de captura y simulación con SQL**
-Almacena en SQLite los datos de los 151 Pokémon de Kanto, calcula con aritmética exacta la probabilidad de capturar a cada uno según la mecánica de la tercera generación y registra miles de intentos simulados con una distribución binomial. Las consultas SQL comparan la probabilidad teórica con la frecuencia experimental.
+## 7. Notas de reproducibilidad
 
-**2. Predicción de partidos de la Liga MX**
-Parte de la tabla general del torneo (FBref) para estimar los goles esperados de cada equipo, construye la distribución de marcadores con Poisson y calcula las probabilidades de victoria, empate y derrota. Valida los datos capturados, mide el error de la simulación y evalúa la consistencia del modelo. Incluye el aviso de que no es una herramienta para apostar.
+- Todas las rutas son **relativas**; no hay rutas absolutas locales.
+- La base `Pokemon_Captura.db` pesa muy por debajo del límite de 100 MB de GitHub.
+- El cuaderno usa `SEMILLA` (reproducibilidad) y `REINICIAR_BD` (recrea la base en cada ejecución); ambos se configuran en la sección 3.
+- Los datos provienen de PokéAPI; la carga es idempotente (`INSERT OR IGNORE` / `ON CONFLICT DO UPDATE`), así que puede ejecutarse varias veces sin duplicar registros.
 
-## Cómo revisar los proyectos
+## 8. Limitaciones y trabajo futuro
 
-Cada repositorio es independiente y contiene lo mismo:
+- Solo se modela la 3.ª generación; la tabla `Parametros_Captura` permite agregar otras fórmulas.
+- La Safari Ball no está soportada (requiere reglas especiales de la Zona Safari).
+- SQLite no ofrece particionamiento ni gestión de usuarios; para mayor escala se podría migrar a PostgreSQL.
+- Posible extensión: intervalos de confianza exactos (Clopper-Pearson), pruebas de bondad de ajuste (χ²) y simulación Monte Carlo de capturas sucesivas hasta el primer éxito (distribución geométrica).
 
-1. `README.md` con el resumen ejecutivo, los requisitos y los pasos para ejecutarlo.
-2. `docs/documento_teorico.md` con el **porqué**, el **para qué** y el **cómo** (marco teórico y metodología).
-3. Un cuaderno de Jupyter con el producto principal y sus resultados ya visibles.
-4. Una carpeta `data/` con los datos o su procedencia.
+## 9. Licencia y autoría
 
-Todas las rutas son relativas, así que basta con clonar el repositorio, instalar las dependencias (`pip install -r requirements.txt`) y ejecutar el cuaderno.
+Proyecto de autoría propia desarrollado para el curso de Administración de Bases de Datos. Los datos de Pokémon pertenecen a sus respectivos titulares y se obtienen de la API pública PokéAPI con fines educativos.
