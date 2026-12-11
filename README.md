@@ -59,9 +59,3 @@ Cada repositorio es independiente y contiene lo mismo:
 4. Una carpeta `data/` con los datos o su procedencia.
 
 Todas las rutas son relativas, así que basta con clonar el repositorio, instalar las dependencias (`pip install -r requirements.txt`) y ejecutar el cuaderno.
-
-## Contacto
-
-- Correo: _agregar_
-- LinkedIn: _agregar_
-- Ubicación: Morelia, Michoacán, México
